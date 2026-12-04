@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b5fff">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>CMV CALCULADORA</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--tx:#14181f;--mut:#677080;--ac:#0b5fff;--bd:#e2e6ec;--ok:#0a8f55;--er:#d63a3a;--hi:#eaf1ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1116;--card:#171b22;--tx:#e8ebf0;--mut:#8f98a6;--ac:#7aa8ff;--bd:#272d37;--ok:#3ecf8e;--er:#ff7a7a;--hi:#1d2a44}}
+:root[data-theme="dark"]{--bg:#0e1116;--card:#171b22;--tx:#e8ebf0;--mut:#8f98a6;--ac:#7aa8ff;--bd:#272d37;--ok:#3ecf8e;--er:#ff7a7a;--hi:#1d2a44}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:600px;margin:0 auto;padding:14px}
+h1{font-size:19px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{margin-top:10px}
+.row>label,.lb{display:block;font-size:13px;color:var(--mut);margin-bottom:3px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input,select{width:100%;padding:11px;font-size:17px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+input:focus,select:focus{outline:2px solid var(--ac)}
+.out{padding:11px;border-radius:10px;background:var(--hi);font-size:17px;font-weight:600;min-height:46px}
+.out.s{font-size:14px;font-weight:500}
+.big{font-size:22px}
+.ok{color:var(--ok)}.er{color:var(--er)}.mut{color:var(--mut)}
+.alt{padding:9px 10px;border:1px solid var(--bd);border-radius:10px;margin-top:6px;font-size:14px;cursor:pointer}
+.alt.on{border-color:var(--ac);background:var(--hi)}
+.alt b{font-size:15px}
+.foot{font-size:12px;color:var(--mut);padding:2px 4px 18px}
+.tag{font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>CMV CALCULADORA</h1>
+
+<div class="card">
+  <div class="two">
+    <div><span class="lb">Fecha de la UF</span><input type="date" id="ud"></div>
+    <div><span class="lb">UF del día</span><input id="ufv" inputmode="decimal"></div>
+  </div>
+  <div class="tag" id="usrc" style="margin-top:6px"></div>
+  <div class="row"><span class="lb">Tipo de producto</span><select id="fl"><option value="0">Sin fallecidos</option><option value="1">Con fallecidos</option></select></div>
+</div>
+
+<div class="card">
+  <div class="row"><span class="lb">Valor contrato</span><div class="two"><input data-k="va" id="va" inputmode="decimal" placeholder="UF"><input data-c="va" inputmode="decimal" placeholder="$ CLP"></div></div>
+  <div class="row"><span class="lb">Valor hoy</span><div class="two"><input data-k="vh" id="vh" inputmode="decimal" placeholder="UF"><input data-c="vh" inputmode="decimal" placeholder="$ CLP"></div></div>
+  <div class="row"><span class="lb">Cláusula</span><div class="two"><input data-k="cl" id="cl" inputmode="decimal" placeholder="UF" value="0"><input data-c="cl" inputmode="decimal" placeholder="$ CLP"></div></div>
+  <div class="row"><span class="lb">Valor pizarra</span><div class="two"><div class="out" id="pz_u">—</div><div class="out" id="pz_c">—</div></div></div>
+  <div class="row"><span class="lb">Plusvalía</span><div class="two"><div class="out" id="pl_u">—</div><div class="out" id="pl_c">—</div></div></div>
+  <div class="row"><span class="lb">Pie</span><div class="two"><input data-k="pi" id="pi" inputmode="decimal" placeholder="UF" value="0"><input data-c="pi" inputmode="decimal" placeholder="$ CLP"></div></div>
+  <div class="row two">
+    <div><span class="lb">Parque actual</span><select id="pa"><option value="pav1">pav1</option><option value="pav2">pav2</option><option value="pph">pph</option><option value="pco">pco</option></select></div>
+    <div><span class="lb">Parque nuevo</span><select id="pn"><option value="pav1">pav1</option><option value="pav2">pav2</option><option value="pph">pph</option><option value="pco">pco</option></select></div>
+  </div>
+  <div class="mut" id="rule" style="font-size:13px;margin-top:8px"></div>
+</div>
+
+<div class="card">
+  <span class="lb">Producto nuevo</span>
+  <div class="out" id="prod">—</div>
+  <div id="alts"></div>
+</div>
+
+<div class="card">
+  <div class="two">
+    <div><span class="lb">Cantidad de cuotas (1 a 120)</span><input id="nc" inputmode="numeric" value="120"></div>
+    <div><span class="lb">Factor</span><div class="out" id="fa">—</div></div>
+  </div>
+  <div class="row"><span class="lb">Saldo a financiar</span><div class="two"><div class="out" id="sa_u">—</div><div class="out" id="sa_c">—</div></div></div>
+  <div class="row"><span class="lb">Valor cuota</span><div class="two"><div class="out big" id="vc_u">—</div><div class="out big" id="vc_c">—</div></div></div>
+</div>
+
+<p class="foot">Listas de precios: PCO (08-08-2025), PPH (enero 2026), PAV2 (25-07-2025), PAV (08-01-2024). Incluye sepulturas, familia unida y los principales cinerarios y columbarios desde 200 UF. La disponibilidad se valida en Cotiza Ventas. Factores de la tabla de créditos en UF (tasa anual 5,40%). UF: con conexión se consulta en vivo (mindicador.cl, datos del Banco Central). Sin conexión se usan valores oficiales incluidos del 9 de septiembre al 9 de diciembre de 2026 y, fuera de ese rango, escribe la UF a mano.</p>
+</main>
+
+<script>
+const D={
+pav1:`#Sepultura 8-20
+F7|4301|3036
+F57·F21·F18·F08 (FU)|3585|2530
+F13·F14·F30·F11·F17·F23·F24·F25|2938|2057
+L09 (FU)|3549|2484
+L7|3226|2258
+L8|2688|1882
+A5·A6·A11|2918|2042
+A12·A15|2027|1419
+S2|1682|1177
+S6|1542|1079
+B25|1188|831
+Sectores B|994|696
+B40|828|580
+#Sepultura 6-6
+L8|1904|1333
+A12·A15|1486|1040
+S6|1111|778
+B25|872|610
+Sectores B|776|544
+B40|646|452
+C01·C04·C05·C07·C14·C15·C38·C18|610|427
+C12·C20·C22·C24·C26·C30|554|388
+C32|462|323
+#Sepultura 3-3
+L7|1600|1120
+L8|1334|933
+A15|1008|706
+S6|762|534
+B01|720|504
+S4|693|485
+Sectores B|523|366
+C36|513|359
+Sectores I1-I3·C01·C04-C07·C11-C18·C38|436|305
+I04·C02·C03·C08·C10·C20-C30|396|277
+Sectores D (solo NI)|330|0
+C32|330|231
+#Familia unida 8-20
+A02|2109|1500
+S05|1567|1101
+B27|1027|723
+#Familia unida 6-8
+A02|1568|1122
+S07|1106|775
+B26|700|491
+#Familia unida 3-4
+A02|1090|788
+S07|738|518
+B26|468|329
+C34|454|318
+I04B|386|297
+#Familia unida 3-5
+I04A|438|337
+#Jardín cinerario / columbario
+JDF9 (8 anf + 5 cin)|1283|858
+JB25 (4 anf + 4 cin)|630|484
+JB25 (4 anf + 2 cin)|425|322
+JC18 (4 anf + 2 cin)|379|290
+JD08 (8 anf + 4 cin)|525|412
+JD8B (8 anf + 5 cin)|558|445
+RD6 (4 anf + 4 cin)|354|294
+RA2 (4 anf + 4 cin)|406|310
+EL01-EL03 (4 anf + 2 cin)|320|292
+RC2 (4 anf + 4 cin)|307|262
+RA1 (4 anf + 2 cin)|300|220
+JD04 (4 anf + 2 cin)|293|214
+EL01 (3 anf + 2 cin)|270|247
+JD03 (3 anf + 2 cin)|248|182
+RD5 (4 anf + 2 cin)|246|195
+EV01·EV02·EV03 24x24 (2 anf + 1 cin)|800|727
+EV04 24x24 (2 anf)|786|713`,
+pav2:`#Sepultura 8-20
+F2|2400|1680
+F50·F58|1771|1240
+S1·S2|1000|700
+B50·B55·B54|737|516
+B58|614|430
+#Sepultura 6-6
+S1·S2|714|500
+B50·B54·B55|532|372
+C53|515|360
+C52|496|347
+D51|485|340
+B58|443|310
+C55|413|289
+D52·D54|341|239
+E50·E52·E53·E56|323|226
+E51|301|211
+#Sepultura 3-3
+S1·S2|500|350
+B50·B55·B54|385|270
+D51|331|232
+C52|329|230
+B58|321|225
+C53|312|218
+C55|274|192
+D52·D54|240|168
+E50·E52·E53·E56|229|160
+E51|210|147
+#Familia unida 6-8 (1 cin)
+C54|577|404
+D51|526|381
+D54|444|295
+E54·E55|413|290
+#Familia unida 3-4 (1 cin)
+C54|397|278
+D51|372|273
+D54|296|208
+E54·E55|274|193
+E52|270|201
+#Jardín cinerario / columbario
+JS2B (8 anf + 5 cin)|797|613
+JE8 (8 anf + 5 cin)|614|430
+CR4 (6 anf + 6 cin)|598|418
+JS2 (4 anf + 4 cin)|489|376
+JS1 (4 anf + 4 cin)|356|295
+RE2 (4 anf + 4 cin)|297|235
+MR3 (3 anf + 3 cin)|223|190
+JE1 (2 anf + 2 cin)|211|148
+RE1 (4 anf + 2 cin)|204|170`,
+pph:`#Sepultura 8-20
+F02·F04·F07·F23·F24·F26·F27·F20·F21·F42|1857|1300
+P20·P22|696|471
+#Familia unida 8-20 + 3 cin
+F30·F31|2039|1459
+#Sepultura 8 para 14
+B03·B06|588|400
+#Sepultura 6 para 12
+D17|522|360
+S15|421|290
+S46|402|277
+#Sepultura 4 para 7
+S02·S03·S36·L20-L31|250|175
+#Sepultura 4 para 4
+S15-S27|229|160
+D01-D15·B01·B04·B07·C01-C11|218|152
+#Sepultura 3 para 3
+C12|203|145
+#Familia unida 4 para 8
+D08·D16·B05·B08|291|216
+#Familia unida 4 para 5
+C07·C08·S38|259|193
+#Jardín cinerario / columbario
+JF01 (8 cap, 5 cremaciones)|780|613
+CR7·CR8 (6 cap)|520|364
+RD04·RD05 (4 cap)|390|262
+J07·JL07 (7 cap)|345|244
+CR1 (6 cap)|302|212
+JL02 (4 cap)|216|175
+JS18(2) (4 cap)|201|165
+CL12·CL13·CL14 (2 cap)|200|189`,
+pco:`#Jardín familiar 8 para 20
+F23 (F22)|2625|2100
+F22|1880|1500
+F12|1646|1316
+F07|1456|1166
+F14·F15|1500|1200
+F25·F36·F40|1375|1100
+#Mausoleo 8 para 20
+B14|748|539
+B15|633|510
+#Sepultura familiar 8 para 20
+A07|745|536
+#Jardín cinerario familiar 8 para 8
+JCF8|495|415
+#Familia unida 4 para 8
+B10·B14 (Prime)|387|275
+B10·B14|353|251
+C36 (Prime)|315|241
+C22 (Prime)|296|238
+C36|287|220
+#Familia unida 4 para 5
+C36|295|210
+B14 (Prime)|289|233
+B14|264|213
+#Familia unida 3 para 4
+C40|229|191
+#Familia unida 3 para 5
+C41|275|226
+#Sepultura 4 para 7
+B11|324|233
+B22|311|249
+B12·B15 (Prime)|306|221
+C21·C24 (Prime)|284|205
+C25 (Prime)|282|204
+B12·B15|278|201
+C23 (Prime)|268|195
+#Sepultura 4 para 4
+C20-C23 (Prime)|261|189
+C21-C24 (Prime)|209|167
+#Sepultura 3 para 3
+B40|235|188
+#Sepultura 6 para 6
+C40|281|225
+#Memorial / jardín de flores / columbario
+RD7 (4 para 4)|250|235
+MC03 (3 para 3)|223|191
+RD5 (3 ánforas)|209|201
+CC44 (4 para 4)|200|189`};
+const P={},CE=/cinerario|columbario|flores|memorial/i;
+for(const k in D){let d='';P[k]=[];D[k].split('\n').forEach(l=>{if(l[0]==='#')d=l.slice(1);else{const a=l.split('|');P[k].push({s:a[0],d,p:[+a[1],+a[2]]})}})}
+const FT=[10043923,5032966,3362658,2527512,2026431,1692382,1453780,1274833,1135655,1024317,933224,857316,793089,738039,690332,648590,611761,579025,549737,523380,499534,477857,458067,439928,423240,407838,393578,380337,368011,356508,345747,335661,326186,317270,308864,300926,293418,286306,279560,273152,267057,261253,255720,250439,245393,240567,235948,231522,227277,223202,219288,215525,211904,208419,205060,201822,198699,195683,192771,189955,187233,184599,182049,179580,177187,174867,172616,170432,168312,166253,164253,162308,160418,158578,156789,155046,153350,151697,150086,148517,146986,145493,144036,142615,141227,139872,138549,137256,135992,134757,133549,132368,131212,130082,128975,127892,126832,125794,124777,123780,122804,121847,120909,119989,119087,118203,117335,116483,115648,114828,114023,113233,112457,111695,110946,110211,109488,108778,108080,107394].map(x=>x/1e7);
+
+const $=id=>document.getElementById(id);
+const fm=(x,d=2)=>x.toLocaleString('es-CL',{minimumFractionDigits:d,maximumFractionDigits:d});
+const U=x=>fm(x)+' UF', C=x=>'$'+fm(Math.round(x),0);
+function pn(v){v=(v||'').replace(/[\s$]/g,'');if(!v)return NaN;if(v.includes(','))v=v.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'');return parseFloat(v)}
+
+/* UF por fecha: valores oficiales del día 9 de cada mes; los días intermedios se calculan con la fórmula de reajuste */
+const TZ='America/Santiago';
+const dn=s=>Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))/864e5;
+const today=new Date().toLocaleDateString('en-CA',{timeZone:TZ});
+const AN={"2026-09-09":40885.63,"2026-10-09":41130.94,"2026-11-09":41295.46,"2026-12-09":41501.93};
+const AK=Object.keys(AN),AF=AK[0],AL=AK[AK.length-1];
+function ufAt(s){for(let i=0;i<AK.length-1;i++){const a=AK[i],b=AK[i+1];if(s>=a&&s<=b)return Math.round(AN[a]*Math.pow(AN[b]/AN[a],(dn(s)-dn(a))/(dn(b)-dn(a)))*100)/100}return null}
+let ufd=AN[AL];
+const uf=()=>{const v=pn($('ufv').value);return v>0?v:ufd};
+const fd=s=>s.split('-').reverse().join('-');
+function setDate(){
+  const s=$('ud').value||today;let v=ufAt(s),n='';
+  if(v==null){
+    if(s>AL){v=AN[AL];n='Sin dato posterior al '+fd(AL)+': se usa ese valor. Puedes escribir la UF a mano.'}
+    else{v=ufd;n='Sin dato antes del '+fd(AF)+'. Escribe la UF de esa fecha a mano.'}
+  }
+  ufd=v;$('ufv').value=fm(v);$('usrc').textContent=n||'UF oficial del '+fd(s)+' (editable)';
+  syncC();calc();liveUF(s);
+}
+async function liveUF(s){
+  try{
+    const [y,m,d]=s.split('-');
+    const r=await fetch('https://mindicador.cl/api/uf/'+d+'-'+m+'-'+y);
+    const j=await r.json(),x=j.serie&&j.serie[0]&&j.serie[0].valor;
+    if(x>0&&$('ud').value===s&&document.activeElement!==$('ufv')){ufd=x;$('ufv').value=fm(x);$('usrc').textContent='UF oficial del '+fd(s)+' (en vivo, editable)';syncC();calc()}
+  }catch(e){}
+}
+$('ud').value=today;$('ud').max=today;
+
+/* estado */
+let sel=0;
+const big=p=>p==='pav1';
+function calc(){
+  const U_=uf(),va=pn($('va').value),vh=pn($('vh').value),cl=pn($('cl').value)||0,pi=pn($('pi').value)||0;
+  const pa=$('pa').value,pnw=$('pn').value,same=pa===pnw,fall=$('fl').value==='1';
+  const inc=fall?(big(pnw)?300:200):(big(pnw)?200:150);
+  $('rule').textContent=(big(pa)?'Parque grande':'Parque chico')+' → '+(big(pnw)?'parque grande':'parque chico')+(same?' (mismo parque)':'')+': '+(same?'valor hoy':'valor contrato')+' + '+inc+' UF · '+(fall?'con fallecidos: solo lista NI':'sin fallecidos: lista NI o VT, el más cercano');
+  const pl=(isNaN(vh)||isNaN(va))?NaN:vh-va;
+  $('pl_u').textContent=isNaN(pl)?'—':U(pl);$('pl_c').textContent=isNaN(pl)?'—':C(pl*U_);
+  let prod=null,alts=[];
+  const base=same?vh:va;
+  if(!isNaN(base)){
+    const t=base+inc,mods=fall?[0]:[0,1],M=['NI','VT'],cand=[];
+    P[pnw].forEach(x=>mods.forEach(m=>{if(x.p[m]>0&&x.p[m]>=t-1e-9)cand.push({s:x.s,d:x.d,pr:x.p[m],m:M[m]})}));
+    cand.sort((a,b)=>a.pr-b.pr||a.m.localeCompare(b.m));
+    const ce=cand.filter(x=>CE.test(x.d)).slice(0,3),se=cand.filter(x=>!CE.test(x.d)).slice(0,3);
+    const H=h=>'<div class="lb" style="margin-top:10px">'+h+'</div>';
+    alts=ce.concat(se);
+    if(sel>=alts.length)sel=0;
+    prod=alts[sel]||null;
+    if(prod){$('prod').innerHTML='<span class="big">'+U(prod.pr)+' · '+prod.m+'</span><br><span style="font-size:14px;font-weight:500">'+pnw+' · sector '+prod.s+' · '+prod.d+'<br>Modalidad '+prod.m+' · Objetivo: '+U(t)+'</span>'}
+    else $('prod').innerHTML='<span class="er">No hay productos sobre '+U(t)+' en '+pnw+'</span>';
+    $('alts').innerHTML=alts.length>1?alts.map((x,i)=>(i===0&&ce.length?H('Descansos de cenizas (prioridad)'):'')+(i===ce.length&&se.length?H('Sepulturas y familia unida (secundarias)'):'')+'<div class="alt'+(i===sel?' on':'')+'" data-i="'+i+'"><b>'+U(x.pr)+' · '+x.m+'</b> · '+x.s+' · '+x.d+'</div>').join(''):'';
+  }else{$('prod').textContent=same?'Ingresa el valor hoy':'Ingresa el valor contrato';$('alts').innerHTML=''}
+  const pc=prod?prod.pr:NaN;
+  const pz=(prod&&!isNaN(va))?pc-va:NaN;
+  $('pz_u').textContent=isNaN(pz)?'—':U(pz);$('pz_c').textContent=isNaN(pz)?'—':C(pz*U_);
+  const n=Math.round(pn($('nc').value));
+  const okN=n>=1&&n<=120,f=okN?FT[n-1]:NaN;
+  $('fa').textContent=okN?f.toFixed(7).replace('.',','):'1 a 120';
+  const sa=isNaN(pc)?NaN:pc-cl-(same?(isNaN(pl)?0:pl):0)-pi;
+  $('sa_u').textContent=isNaN(sa)?'—':U(sa);$('sa_c').textContent=isNaN(sa)?'—':C(sa*U_);
+  const vc=(isNaN(sa)||!okN)?NaN:sa*f;
+  $('vc_u').textContent=isNaN(vc)?'—':U(vc);$('vc_c').textContent=isNaN(vc)?'—':C(vc*U_);
+}
+function syncC(){document.querySelectorAll('[data-k]').forEach(e=>{const v=pn(e.value),c=document.querySelector('[data-c="'+e.dataset.k+'"]');c.value=isNaN(v)?'':fm(Math.round(v*uf()),0)})}
+document.querySelectorAll('[data-k]').forEach(e=>e.addEventListener('input',()=>{sel=0;const v=pn(e.value);document.querySelector('[data-c="'+e.dataset.k+'"]').value=isNaN(v)?'':fm(Math.round(v*uf()),0);calc()}));
+document.querySelectorAll('[data-c]').forEach(e=>e.addEventListener('input',()=>{sel=0;const v=pn(e.value),u=document.getElementById(e.dataset.c);u.value=isNaN(v)?'':fm(v/uf());calc()}));
+$('ufv').addEventListener('input',()=>{syncC();calc()});
+['pa','pn','fl','nc'].forEach(i=>$(i).addEventListener('input',()=>{sel=0;calc()}));
+$('alts').addEventListener('click',e=>{const a=e.target.closest('.alt');if(a){sel=+a.dataset.i;calc()}});
+$('ud').addEventListener('input',setDate);
+setDate();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
