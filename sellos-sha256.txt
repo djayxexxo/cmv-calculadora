@@ -1,9 +1,9 @@
-CMV CALCULADORA - versión sellada el 09-12-2026 (opción más óptima en los 4 parques, búsqueda de sector por aproximación, colores de marca)
+CMV CALCULADORA - versión sellada el 10-12-2026 (cotización final, valor pizarra bajo plusvalía, opción más óptima en los 4 parques, colores de marca)
 Huellas SHA-256 de los archivos para GitHub. Si una huella no coincide, el archivo fue modificado.
 Para verificar: en Windows  certutil -hashfile index.html SHA256   |  en Mac/Linux  shasum -a 256 index.html
 
-8d0241a2ddebf62cf94d06a16b1971fffdcaa14b6c0efd4400415971738ea36c  index.html
+36351b7a41977cbfd492e21bbfcc5bf70759e04378998e245cd2642addb49a0b  index.html
 a25b3f190ada2ed72cd4b8ea1b0df8395683820bf04075dfc139125c5757eb69  manifest.json
-8c360e67a9b58525583718af44c9f80d1b2a4394deb1af98a9874cc1ef17a788  sw.js
+53a460254697d40348b3fd072c24f3baccf19c866492b3d3ad116379ba3953e5  sw.js
 d30ed976c7bf05ce86ad9856f5a770506ea6caecf712ad1bbe47305690b4d9f7  icon-192.png
 06140d270122e5668308d8bda06875896668c5154a4db3f73192c9fcbe2792b7  icon-512.png
